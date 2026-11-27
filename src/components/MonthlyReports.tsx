@@ -5,6 +5,7 @@ import { useSchool } from '@/contexts/SchoolContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useReportData } from '@/hooks/use-supabase-data';
 import { REPORT_STATUS_LABELS, reportCourseName, type ReportStatus } from '@/lib/report-status';
+import { compareTimeSlots } from '@/lib/time-slot-order';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -136,7 +137,7 @@ export function MonthlyReports() {
         .select('*, time_slots(*)')
         .eq('school_id', schoolId!)
         .eq('student_id', selectedStudentId!);
-      return data ?? [];
+      return (data ?? []).slice().sort((a: any, b: any) => compareTimeSlots(a.time_slots ?? {}, b.time_slots ?? {}));
     },
   });
 

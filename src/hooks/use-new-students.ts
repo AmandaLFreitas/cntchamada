@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useSchool } from '@/contexts/SchoolContext';
 import { fetchStudentIdsWithAnyAttendance } from '@/lib/new-students';
+import { sortTimeSlots } from '@/lib/time-slot-order';
 
 export interface NewStudentEntry {
   studentId: string;
@@ -115,6 +116,8 @@ export function useNewStudents() {
         if (!schedMap[r.student_course_id]) schedMap[r.student_course_id] = [];
         schedMap[r.student_course_id].push(r.time_slots);
       });
+      // Horários em ordem cronológica (dia, depois hora de início).
+      Object.keys(schedMap).forEach(k => { schedMap[k] = sortTimeSlots(schedMap[k]); });
 
       const today = new Date();
       today.setHours(0, 0, 0, 0);

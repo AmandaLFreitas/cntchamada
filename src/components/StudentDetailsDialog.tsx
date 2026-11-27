@@ -10,6 +10,7 @@ import { formatPhoneMask, openWhatsApp } from '@/lib/utils';
 import { Phone, MessageCircle } from 'lucide-react';
 import { formatBR } from '@/hooks/use-new-students';
 import { enrollmentProgress, fetchEnrollmentAttendance } from '@/lib/enrollment-attendance';
+import { sortTimeSlots } from '@/lib/time-slot-order';
 import { StudentFrequencyDialog } from '@/components/StudentFrequencyDialog';
 import { Button } from '@/components/ui/button';
 
@@ -85,6 +86,8 @@ export function StudentDetailsDialog({ open, onOpenChange, studentId }: Props) {
           if (!schedulesByScId[k]) schedulesByScId[k] = [];
           if (row.time_slots) schedulesByScId[k].push(row.time_slots);
         });
+        // Horários em ordem cronológica (dia, depois hora de início).
+        Object.keys(schedulesByScId).forEach(k => { schedulesByScId[k] = sortTimeSlots(schedulesByScId[k]); });
       }
       const { data: observations } = await supabase
         .from('student_observations')

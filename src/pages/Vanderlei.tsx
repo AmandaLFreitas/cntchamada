@@ -77,11 +77,12 @@ export default function Vanderlei() {
                 return {
                   day: ts.day_of_week,
                   order: DAY_ORDER[normalize(ts.day_of_week)] ?? 99,
+                  start: ts.start_time || '',
                   text: `${DAY_LABEL[normalize(ts.day_of_week)] || ts.day_of_week} ${ts.start_time?.slice(0, 5)}-${ts.end_time?.slice(0, 5)}`,
                 };
               })
               .filter(Boolean)
-              .sort((a: any, b: any) => a.order - b.order)
+              .sort((a: any, b: any) => a.order - b.order || a.start.localeCompare(b.start))
               .map((x: any) => x.text)
               .join(', ');
 

@@ -4,6 +4,7 @@ import jsPDF from 'jspdf';
 import * as XLSX from 'xlsx-js-style';
 import { supabase } from '@/integrations/supabase/client';
 import { calculateScheduledCourseEndDate } from '@/lib/calendar-breaks';
+import { sortTimeSlots } from '@/lib/time-slot-order';
 
 export const OVERVIEW_REPORT_DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'] as const;
 
@@ -85,7 +86,7 @@ export async function fetchOverviewWeeklyReport(schoolId: string, schoolName: st
   ]);
   if (slotsResult.error) throw slotsResult.error;
 
-  const slots = (slotsResult.data ?? []).filter(slot => OVERVIEW_REPORT_DAYS.includes(slot.day_of_week as typeof OVERVIEW_REPORT_DAYS[number]));
+  const slots = sortTimeSlots((slotsResult.data ?? []).filter(slot => OVERVIEW_REPORT_DAYS.includes(slot.day_of_week as typeof OVERVIEW_REPORT_DAYS[number])));
   const slotMap = new Map(slots.map(slot => [slot.id, slot]));
   const courseIds = [...new Set(schedules.map(row => row.student_course_id).filter(Boolean))];
   const courses = courseIds.length ? await fetchAll((from, to) => (supabase as any).from('student_courses')

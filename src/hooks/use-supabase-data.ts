@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useSchool } from '@/contexts/SchoolContext';
 import { groupReportEnrollments, type ReportEnrollment } from '@/lib/report-status';
+import { sortTimeSlots } from '@/lib/time-slot-order';
 
 // Helper for student_courses table (may not be in auto-generated types yet)
 const scTable = () => (supabase as any).from('student_courses');
@@ -11,9 +12,9 @@ export function useTimeSlots() {
   return useQuery({
     queryKey: ['time_slots'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('time_slots').select('*');
+      const { data, error } = await supabase.from('time_slots').select('*').order('start_time');
       if (error) throw error;
-      return data;
+      return sortTimeSlots(data);
     },
   });
 }
