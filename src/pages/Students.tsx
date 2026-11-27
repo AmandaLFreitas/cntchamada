@@ -68,6 +68,7 @@ const WEEKDAY_TIMES = [
   { start: '08:00', end: '09:00', label: '08:00 às 09:00' },
   { start: '09:00', end: '10:00', label: '09:00 às 10:00' },
   { start: '10:00', end: '11:00', label: '10:00 às 11:00' },
+  { start: '11:00', end: '12:00', label: '11:00 às 12:00' },
   { start: '13:30', end: '14:30', label: '13:30 às 14:30' },
   { start: '14:30', end: '15:30', label: '14:30 às 15:30' },
   { start: '15:30', end: '16:30', label: '15:30 às 16:30' },
