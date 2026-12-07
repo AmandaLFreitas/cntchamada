@@ -29,6 +29,7 @@ export type Database = {
           time_slot_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           absence_note?: string | null
           created_at?: string
@@ -98,6 +99,7 @@ export type Database = {
           start_date: string | null
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           course_name?: string | null
           created_at?: string
@@ -141,6 +143,7 @@ export type Database = {
           name: string
           workload: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -164,6 +167,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -197,6 +201,7 @@ export type Database = {
           student_id: string
           workload: number
         }
+        ComputedFields: never
         Insert: {
           course_id?: string | null
           created_at?: string
@@ -266,6 +271,7 @@ export type Database = {
           source: string | null
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -308,6 +314,7 @@ export type Database = {
           student_id: string
           time_slot_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -377,6 +384,7 @@ export type Database = {
           street: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           birth_date?: string | null
           cep?: string | null
@@ -437,6 +445,7 @@ export type Database = {
           max_students: number
           start_time: string
         }
+        ComputedFields: never
         Insert: {
           day_of_week: string
           end_time: string
@@ -469,6 +478,7 @@ export type Database = {
           time_slot: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           course?: string | null
           created_at?: string
@@ -516,6 +526,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           display_name: string
           id?: string
@@ -537,6 +548,7 @@ export type Database = {
           school_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -565,8 +577,14 @@ export type Database = {
     }
     Functions: {
       attendance_enrollment_date: { Args: { value: string }; Returns: string }
-      can_manage_trial_lessons: { Args: never; Returns: boolean }
-      current_user_school_ids: { Args: never; Returns: string[] }
+      can_manage_trial_lessons: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      current_user_school_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       get_student_course_payment: { Args: { _id: string }; Returns: string }
       get_student_pii: {
         Args: { _id: string }
@@ -592,9 +610,12 @@ export type Database = {
         Returns: boolean
       }
       has_school_access: { Args: { _school_id: string }; Returns: boolean }
-      has_trial_lessons_all_access: { Args: never; Returns: boolean }
+      has_trial_lessons_all_access: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       list_login_schools: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           name: string
