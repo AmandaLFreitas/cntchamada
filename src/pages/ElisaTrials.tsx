@@ -187,7 +187,7 @@ export default function ElisaTrials() {
   return (
     <div className="space-y-4 w-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Experimentais Elisa</h1>
+        <h1 className="text-2xl font-bold">Agenda Elisa</h1>
         <Button onClick={() => openNew()}><Plus className="h-4 w-4 mr-1" /> Nova Aula Experimental</Button>
       </div>
 

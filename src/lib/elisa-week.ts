@@ -1,4 +1,4 @@
-// Week helpers for the "Experimentais Elisa" tab (weeks run Monday → Sunday).
+// Week helpers for the "Agenda Elisa" tab (weeks run Monday → Sunday).
 export const WEEK_DAYS = ['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'] as const;
 const pad = (n: number) => String(n).padStart(2, '0');
 export const toYmd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
