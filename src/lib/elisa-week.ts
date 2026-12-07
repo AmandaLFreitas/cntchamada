@@ -18,4 +18,10 @@ export const isValidTime = (t: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 export const uniqueTimes = (times: string[]) => Array.from(new Set(times.filter(isValidTime))).sort();
 /** Each distinct selected time is one lesson; extras are added on top. */
 export const lessonTotal = (times: string[], extra: number) => uniqueTimes(times).length + Math.max(0, extra || 0);
+/** Choosing the quantity directly: keep the earliest times, extras make up the rest (never below 1 lesson). */
+export function applyQuantity(qty: number, times: string[]) {
+  const t = uniqueTimes(times);
+  const q = Math.max(1, Math.floor(Number(qty)) || 1);
+  return q >= t.length ? { times: t, extra_lessons: q - t.length } : { times: t.slice(0, q), extra_lessons: 0 };
+}
 export const maskTime = (v: string) => { const d = v.replace(/\D/g, '').slice(0, 4); return d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d; };

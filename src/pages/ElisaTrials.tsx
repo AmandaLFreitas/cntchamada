@@ -14,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2, CalendarDays, Minus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { sortTimeSlots } from '@/lib/time-slot-order';
-import { CLASS_DAYS, isValidTime, lessonTotal, maskTime, uniqueTimes, WEEK_DAYS, addDays, dateForWeekday, fromYmd, toBr, toYmd, weekDates, weekStart, weekdayIndex } from '@/lib/elisa-week';
+import { CLASS_DAYS, applyQuantity, isValidTime, lessonTotal, maskTime, uniqueTimes, WEEK_DAYS, addDays, dateForWeekday, fromYmd, toBr, toYmd, weekDates, weekStart, weekdayIndex } from '@/lib/elisa-week';
 
 type Row = { id: string; teacher_name: string; times: string[]; quantity: number; extra_lessons: number; lesson_date: string; school_id: string; observation: string | null };
 type Form = { times: string[]; extra_lessons: number; lesson_date: string; school_id: string; observation: string };
@@ -69,6 +69,39 @@ function ExtraStepper({ value, onChange }: { value: number; onChange: (v: number
       <span className="w-6 text-center text-sm">{value}</span>
       <Button type="button" variant="outline" size="icon" className="h-7 w-7" aria-label="Adicionar aula extra" onClick={() => onChange(value + 1)}><Plus className="h-3 w-3" /></Button>
     </div>
+  );
+}
+
+const QTY_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15];
+
+/** Quantity can be clicked like the times, or typed and added. */
+function QuantityPicker({ value, onChange, compact }: { value: number; onChange: (v: number) => void; compact?: boolean }) {
+  const [typed, setTyped] = useState('');
+  const addTyped = () => {
+    if (!/^\d+$/.test(typed.trim()) || Number(typed) < 1) { toast.error('Digite a quantidade de aulas.'); return; }
+    onChange(Number(typed)); setTyped('');
+  };
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm" className={compact ? 'h-8 w-14 px-2 font-bold text-primary' : 'w-full justify-between font-medium'}>
+          {value}{compact ? null : <span className="text-xs text-muted-foreground">aula(s)</span>}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-60 p-2" align="start">
+        <div className="flex gap-1 mb-2">
+          <Input aria-label="Digitar quantidade" placeholder="Nº de aulas" inputMode="numeric" className="h-8" value={typed}
+            onChange={e => setTyped(e.target.value.replace(/\D/g, '').slice(0, 3))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addTyped(); } }} />
+          <Button type="button" size="sm" className="h-8" onClick={addTyped}>Adicionar</Button>
+        </div>
+        <p className="mb-1 text-xs text-muted-foreground">Quantidades</p>
+        <div className="grid grid-cols-4 gap-1">
+          {QTY_OPTIONS.map(n => (
+            <Button key={n} type="button" size="sm" variant={value === n ? 'default' : 'outline'} className="h-7 text-xs" onClick={() => onChange(n)}>{n}</Button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -189,7 +222,7 @@ export default function ElisaTrials() {
             <TableRow>
               <TableHead className="w-16">Prof</TableHead>
               <TableHead className="w-24">Horário</TableHead>
-              <TableHead className="w-28">Quantidade</TableHead>
+              <TableHead className="w-36">Quantidade</TableHead>
               <TableHead className="w-40">Dia da semana</TableHead>
               <TableHead className="w-32">Unidade</TableHead>
               <TableHead className="min-w-[180px]">Observação</TableHead>
@@ -212,7 +245,7 @@ export default function ElisaTrials() {
                 <TableCell><TimesPicker compact value={r.times} options={timeOptions} onChange={v => v.length && save.mutate({ id: r.id, values: { times: v } })} /></TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <span className="text-base font-bold text-primary" title={`${uniqueTimes(r.times).length} por horário + ${r.extra_lessons} extra(s)`}>{lessonTotal(r.times, r.extra_lessons)}</span>
+                    <QuantityPicker compact value={lessonTotal(r.times, r.extra_lessons)} onChange={q => save.mutate({ id: r.id, values: applyQuantity(q, r.times) })} />
                     <ExtraStepper value={r.extra_lessons} onChange={v => save.mutate({ id: r.id, values: { extra_lessons: v } })} />
                   </div>
                 </TableCell>
@@ -251,11 +284,12 @@ export default function ElisaTrials() {
               <div><Label>Horários</Label><TimesPicker value={form.times} options={timeOptions} onChange={v => setForm({ ...form, times: v })} />
                 {form.times.length > 0 && <p className="mt-1 text-xs text-muted-foreground">{uniqueTimes(form.times).join(', ')}</p>}</div>
               <div><Label>Quantidade</Label>
-                <div className="mt-1 flex flex-wrap items-center gap-3 text-sm">
-                  <span>Pelos horários: <b>{uniqueTimes(form.times).length}</b></span>
-                  <span className="inline-flex items-center gap-1">Extras: <ExtraStepper value={form.extra_lessons} onChange={v => setForm({ ...form, extra_lessons: v })} /></span>
-                  <span>Total: <b className="text-primary">{lessonTotal(form.times, form.extra_lessons)}</b></span>
-                </div></div>
+                <div className="mt-1 flex flex-wrap items-center gap-3">
+                  <div className="w-32"><QuantityPicker value={lessonTotal(form.times, form.extra_lessons)} onChange={q => setForm({ ...form, ...applyQuantity(q, form.times) })} /></div>
+                  <span className="inline-flex items-center gap-1 text-sm">Extras: <ExtraStepper value={form.extra_lessons} onChange={v => setForm({ ...form, extra_lessons: v })} /></span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">Pelos horários: <b>{uniqueTimes(form.times).length}</b> · Total: <b className="text-primary">{lessonTotal(form.times, form.extra_lessons)}</b></p>
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 <div><Label>Dia da semana</Label>
                   <Select value={String(weekdayIndex(form.lesson_date))} onValueChange={v => setForm({ ...form, lesson_date: dateForWeekday(formWeek, Number(v)) })}>

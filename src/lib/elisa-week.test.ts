@@ -12,3 +12,22 @@ describe('elisa lesson total', () => {
   it('adds extras', () => { expect(lessonTotal(['08:00', '10:00'], 2)).toBe(4); });
   it('no double count', () => { expect(lessonTotal(['08:00', '08:00'], 0)).toBe(1); });
 });
+import { applyQuantity } from './elisa-week';
+describe('elisa quantity picker', () => {
+  it('typing 5 with 2 times keeps both times and adds 3 extras', () => {
+    expect(applyQuantity(5, ['08:00', '10:00'])).toEqual({ times: ['08:00', '10:00'], extra_lessons: 3 });
+  });
+  it('clicking 1 with 2 times trims to the earliest time and no extras', () => {
+    expect(applyQuantity(1, ['08:00', '10:00'])).toEqual({ times: ['08:00'], extra_lessons: 0 });
+  });
+  it('never goes below one lesson', () => {
+    expect(applyQuantity(0, ['08:00'])).toEqual({ times: ['08:00'], extra_lessons: 0 });
+  });
+  it('repeated times are not counted twice', () => {
+    expect(applyQuantity(3, ['08:00', '08:00'])).toEqual({ times: ['08:00'], extra_lessons: 2 });
+  });
+  it('the picked quantity is exactly the total', () => {
+    const v = applyQuantity(7, ['08:00', '09:00']);
+    expect(lessonTotal(v.times, v.extra_lessons)).toBe(7);
+  });
+});
