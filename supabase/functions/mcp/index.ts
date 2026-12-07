@@ -9,7 +9,7 @@ import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.23.0";
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.23.0";
 import { createClient } from "npm:@supabase/supabase-js@^2.99.2";
 import { z } from "npm:zod@^4.4.3";
-var SUPABASE_URL = "https://vbffeprxfveocgcrdten.supabase.co";
+var SUPABASE_URL = "https://c--5495e76f-46ae-45f0-b37a-ccec1ef661af-prod.lovable.cloud";
 var SUPABASE_ANON_KEY = "sb_publishable_C4RGJHk2QbUndLLgniM5xw_A5UCh0Hp";
 function client(ctx) {
   return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -44,7 +44,7 @@ var list_students_default = defineTool({
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.23.0";
 import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.99.2";
 import { z as z2 } from "npm:zod@^4.4.3";
-var SUPABASE_URL2 = "https://vbffeprxfveocgcrdten.supabase.co";
+var SUPABASE_URL2 = "https://c--5495e76f-46ae-45f0-b37a-ccec1ef661af-prod.lovable.cloud";
 var SUPABASE_ANON_KEY2 = "sb_publishable_C4RGJHk2QbUndLLgniM5xw_A5UCh0Hp";
 function client2(ctx) {
   return createClient2(SUPABASE_URL2, SUPABASE_ANON_KEY2, {
@@ -81,7 +81,7 @@ var get_attendance_default = defineTool2({
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.23.0";
 import { createClient as createClient3 } from "npm:@supabase/supabase-js@^2.99.2";
 import { z as z3 } from "npm:zod@^4.4.3";
-var SUPABASE_URL3 = "https://vbffeprxfveocgcrdten.supabase.co";
+var SUPABASE_URL3 = "https://c--5495e76f-46ae-45f0-b37a-ccec1ef661af-prod.lovable.cloud";
 var SUPABASE_ANON_KEY3 = "sb_publishable_C4RGJHk2QbUndLLgniM5xw_A5UCh0Hp";
 function client3(ctx) {
   return createClient3(SUPABASE_URL3, SUPABASE_ANON_KEY3, {

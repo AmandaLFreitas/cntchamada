@@ -47,6 +47,8 @@
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 217 60% 28%;
     --sidebar-ring: 217 80% 50%;
+    --sidebar-highlight: 199 89% 65%;
+    --sidebar-highlight-foreground: 217 80% 16%;
   }
 }
 

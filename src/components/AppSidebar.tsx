@@ -17,6 +17,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSchool } from '@/contexts/SchoolContext';
 
 const items = [
+  { title: 'AGENDA ELISA', url: '/experimentais-elisa', icon: FlaskConical },
   { title: 'Visão Geral', url: '/', icon: LayoutDashboard },
   { title: 'Alunos', url: '/alunos', icon: Users },
   { title: 'Chamada', url: '/chamada', icon: ClipboardList },
@@ -24,7 +25,6 @@ const items = [
   { title: 'Certificados', url: '/finalizados', icon: CheckCircle },
   { title: 'Aniversariantes', url: '/aniversariantes', icon: Cake },
   { title: 'Aulas Experimentais', url: '/experimentais', icon: FlaskConical },
-  { title: 'Agenda Elisa', url: '/experimentais-elisa', icon: FlaskConical },
   { title: 'Finalizando o Curso', url: '/finalizando', icon: AlertTriangle },
   { title: 'Resgate', url: '/resgate', icon: LifeBuoy },
   { title: 'Faltas Consecutivas', url: '/faltas-consecutivas', icon: AlertOctagon },
@@ -77,8 +77,12 @@ export function AppSidebar() {
                     <NavLink
                       to={item.url}
                       end={item.url === '/'}
-                      className="text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                      activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                      className={item.url === '/experimentais-elisa'
+                        ? 'bg-sidebar-highlight text-sidebar-highlight-foreground hover:bg-sidebar-highlight/90 hover:text-sidebar-highlight-foreground font-bold uppercase'
+                        : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'}
+                      activeClassName={item.url === '/experimentais-elisa'
+                        ? 'bg-sidebar-highlight text-sidebar-highlight-foreground font-bold'
+                        : 'bg-sidebar-accent text-sidebar-accent-foreground font-medium'}
                       onClick={() => handleNavClick(item.url)}
                     >
                       <item.icon className="mr-2 h-4 w-4" />

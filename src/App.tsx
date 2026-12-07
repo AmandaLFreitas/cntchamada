@@ -1,9 +1,11 @@
+import { useEffect, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { SchoolProvider, useSchool } from "@/contexts/SchoolContext";
+import { shouldStartOnElisaAgenda } from "@/lib/elisa-access";
 import { Layout } from "@/components/Layout";
 import Login from "./pages/Login";
 import Overview from "./pages/Overview";
@@ -36,10 +38,26 @@ const queryClient = new QueryClient({
 });
 
 function AppRoutes() {
-  const { user, loading, isProfessor, canAccessTrialLessons, canAccessElisaAgenda } = useAuth();
+  const { user, loading, displayName, isProfessor, canAccessTrialLessons, canAccessElisaAgenda } = useAuth();
   const { schoolId, loading: schoolLoading } = useSchool();
   const location = useLocation();
+  const navigate = useNavigate();
+  const elisaEntryUser = useRef<string | null>(null);
   const isConsentRoute = location.pathname === "/.lovable/oauth/consent";
+
+  useEffect(() => {
+    if (!user) {
+      elisaEntryUser.current = null;
+      return;
+    }
+    if (isConsentRoute || !shouldStartOnElisaAgenda(displayName) || !canAccessElisaAgenda) return;
+    if (elisaEntryUser.current === user.id) return;
+
+    elisaEntryUser.current = user.id;
+    if (location.pathname !== "/experimentais-elisa") {
+      navigate("/experimentais-elisa", { replace: true });
+    }
+  }, [user, displayName, canAccessElisaAgenda, isConsentRoute, location.pathname, navigate]);
 
   if (loading || schoolLoading) {
     return (
