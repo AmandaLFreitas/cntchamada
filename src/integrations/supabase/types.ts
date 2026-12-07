@@ -160,6 +160,54 @@ export type Database = {
         }
         Relationships: []
       }
+      elisa_trial_schedule: {
+        Row: {
+          created_at: string
+          id: string
+          lesson_date: string
+          observation: string | null
+          quantity: number
+          school_id: string
+          teacher_name: string
+          times: string[]
+          updated_at: string
+          week_start: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          lesson_date: string
+          observation?: string | null
+          quantity?: number
+          school_id: string
+          teacher_name?: string
+          times?: string[]
+          updated_at?: string
+          week_start?: never
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lesson_date?: string
+          observation?: string | null
+          quantity?: number
+          school_id?: string
+          teacher_name?: string
+          times?: string[]
+          updated_at?: string
+          week_start?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "elisa_trial_schedule_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       schools: {
         Row: {
           created_at: string

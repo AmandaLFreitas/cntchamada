@@ -13,6 +13,7 @@ import Reports from "./pages/Reports";
 import Completed from "./pages/Completed";
 import Birthdays from "./pages/Birthdays";
 import TrialLessons from "./pages/TrialLessons";
+import ElisaTrials from "./pages/ElisaTrials";
 import Finalizing from "./pages/Finalizing";
 import Vanderlei from "./pages/Vanderlei";
 import Amanda from "./pages/Amanda";
@@ -84,6 +85,7 @@ function AppRoutes() {
         <Route path="/finalizados" element={<Completed />} />
         <Route path="/aniversariantes" element={<Birthdays />} />
         <Route path="/experimentais" element={<TrialLessons />} />
+        <Route path="/experimentais-elisa" element={<ElisaTrials />} />
         <Route path="/finalizando" element={<Finalizing />} />
         <Route path="/professor-vanderlei" element={<Vanderlei />} />
         <Route path="/profa-amanda" element={<Amanda />} />

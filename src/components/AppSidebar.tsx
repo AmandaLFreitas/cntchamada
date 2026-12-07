@@ -24,6 +24,7 @@ const items = [
   { title: 'Certificados', url: '/finalizados', icon: CheckCircle },
   { title: 'Aniversariantes', url: '/aniversariantes', icon: Cake },
   { title: 'Aulas Experimentais', url: '/experimentais', icon: FlaskConical },
+  { title: 'Experimentais Elisa', url: '/experimentais-elisa', icon: FlaskConical },
   { title: 'Finalizando o Curso', url: '/finalizando', icon: AlertTriangle },
   { title: 'Resgate', url: '/resgate', icon: LifeBuoy },
   { title: 'Faltas Consecutivas', url: '/faltas-consecutivas', icon: AlertOctagon },
