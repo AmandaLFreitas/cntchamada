@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { User, Session } from '@supabase/supabase-js';
+import { canAccessElisaAgenda } from '@/lib/elisa-access';
 
 interface AuthContextType {
   user: User | null;
@@ -11,6 +12,7 @@ interface AuthContextType {
   isProfessor: boolean;
   canManageAllTrialLessons: boolean;
   canAccessTrialLessons: boolean;
+  canAccessElisaAgenda: boolean;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
@@ -86,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isProfessor: role === 'professor',
       canManageAllTrialLessons: displayName === 'Cris',
       canAccessTrialLessons: role !== 'professor' || displayName === 'Rafael',
+      canAccessElisaAgenda: canAccessElisaAgenda(displayName),
       loading, signIn, signOut,
     }}>
       {children}

@@ -36,7 +36,7 @@ const queryClient = new QueryClient({
 });
 
 function AppRoutes() {
-  const { user, loading, isProfessor, canAccessTrialLessons } = useAuth();
+  const { user, loading, isProfessor, canAccessTrialLessons, canAccessElisaAgenda } = useAuth();
   const { schoolId, loading: schoolLoading } = useSchool();
   const location = useLocation();
   const isConsentRoute = location.pathname === "/.lovable/oauth/consent";
@@ -85,7 +85,7 @@ function AppRoutes() {
         <Route path="/finalizados" element={<Completed />} />
         <Route path="/aniversariantes" element={<Birthdays />} />
         <Route path="/experimentais" element={<TrialLessons />} />
-        <Route path="/experimentais-elisa" element={<ElisaTrials />} />
+        {canAccessElisaAgenda && <Route path="/experimentais-elisa" element={<ElisaTrials />} />}
         <Route path="/finalizando" element={<Finalizing />} />
         <Route path="/professor-vanderlei" element={<Vanderlei />} />
         <Route path="/profa-amanda" element={<Amanda />} />

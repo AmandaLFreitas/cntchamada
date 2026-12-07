@@ -628,6 +628,10 @@ export type Database = {
     }
     Functions: {
       attendance_enrollment_date: { Args: { value: string }; Returns: string }
+      can_access_elisa_agenda: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       can_manage_trial_lessons: {
         Args: Record<PropertyKey, never>
         Returns: boolean

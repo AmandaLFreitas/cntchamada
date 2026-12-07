@@ -39,13 +39,16 @@ export function AppSidebar() {
   const collapsed = state === 'collapsed';
   const isMobile = useIsMobile();
   const navigate = useNavigate();
-  const { isProfessor, canAccessTrialLessons } = useAuth();
+  const { isProfessor, canAccessTrialLessons, canAccessElisaAgenda } = useAuth();
   const { school } = useSchool();
 
   const visibleItems = (isProfessor
     ? items.filter(i => i.url === '/chamada' || i.url === '/aniversariantes' || (i.url === '/experimentais' && canAccessTrialLessons))
     : items
-  ).filter(i => !(i.url === '/profa-amanda' && school?.slug === 'cascavel'));
+  ).filter(i =>
+    (i.url !== '/experimentais-elisa' || canAccessElisaAgenda) &&
+    !(i.url === '/profa-amanda' && school?.slug === 'cascavel')
+  );
 
   const handleNavClick = (url: string) => {
     if (isMobile) {
