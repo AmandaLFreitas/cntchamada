@@ -13,3 +13,9 @@ export function addDays(d: Date, n: number): Date { const r = new Date(d); r.set
 export function weekDates(start: Date): string[] { return WEEK_DAYS.map((_, i) => toYmd(addDays(start, i))); }
 export function weekdayIndex(ymd: string): number { return (fromYmd(ymd).getDay() + 6) % 7; }
 export function dateForWeekday(start: Date, index: number): string { return toYmd(addDays(start, index)); }
+export const CLASS_DAYS = WEEK_DAYS.slice(0, 6);
+export const isValidTime = (t: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+export const uniqueTimes = (times: string[]) => Array.from(new Set(times.filter(isValidTime))).sort();
+/** Each distinct selected time is one lesson; extras are added on top. */
+export const lessonTotal = (times: string[], extra: number) => uniqueTimes(times).length + Math.max(0, extra || 0);
+export const maskTime = (v: string) => { const d = v.replace(/\D/g, '').slice(0, 4); return d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d; };

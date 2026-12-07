@@ -163,6 +163,7 @@ export type Database = {
       elisa_trial_schedule: {
         Row: {
           created_at: string
+          extra_lessons: number
           id: string
           lesson_date: string
           observation: string | null
@@ -176,6 +177,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          extra_lessons?: number
           id?: string
           lesson_date: string
           observation?: string | null
@@ -188,6 +190,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          extra_lessons?: number
           id?: string
           lesson_date?: string
           observation?: string | null

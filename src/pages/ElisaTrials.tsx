@@ -11,20 +11,24 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2, CalendarDays } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2, CalendarDays, Minus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { sortTimeSlots } from '@/lib/time-slot-order';
-import { WEEK_DAYS, addDays, dateForWeekday, fromYmd, toBr, toYmd, weekDates, weekStart, weekdayIndex } from '@/lib/elisa-week';
+import { CLASS_DAYS, isValidTime, lessonTotal, maskTime, uniqueTimes, WEEK_DAYS, addDays, dateForWeekday, fromYmd, toBr, toYmd, weekDates, weekStart, weekdayIndex } from '@/lib/elisa-week';
 
-type Row = { id: string; teacher_name: string; times: string[]; quantity: number; lesson_date: string; school_id: string; observation: string | null };
-type Form = { times: string[]; quantity: number; lesson_date: string; school_id: string; observation: string };
-const QUANTITIES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const qtyLabel = (n: number) => (n >= 10 ? '10 ou mais' : String(n));
+type Row = { id: string; teacher_name: string; times: string[]; quantity: number; extra_lessons: number; lesson_date: string; school_id: string; observation: string | null };
+type Form = { times: string[]; extra_lessons: number; lesson_date: string; school_id: string; observation: string };
 const sortTimes = (t: string[]) => [...t].sort((a, b) => a.localeCompare(b));
 
 function TimesPicker({ value, options, onChange, compact }: { value: string[]; options: string[]; onChange: (v: string[]) => void; compact?: boolean }) {
-  const sorted = sortTimes(value);
-  const toggle = (t: string) => onChange(sortTimes(value.includes(t) ? value.filter(x => x !== t) : [...value, t]));
+  const [typed, setTyped] = useState('');
+  const sorted = uniqueTimes(value);
+  const set = (v: string[]) => onChange(uniqueTimes(v));
+  const toggle = (t: string) => set(sorted.includes(t) ? sorted.filter(x => x !== t) : [...sorted, t]);
+  const addTyped = () => {
+    if (!isValidTime(typed)) { toast.error('Digite o horário no formato HH:MM.'); return; }
+    set([...sorted, typed]); setTyped('');
+  };
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -32,17 +36,39 @@ function TimesPicker({ value, options, onChange, compact }: { value: string[]; o
           {sorted[0] ?? 'Selecionar'}{sorted.length > 1 && <span className="ml-1 text-xs text-muted-foreground">+{sorted.length - 1}</span>}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-56 p-2" align="start">
-        <p className="mb-2 text-xs text-muted-foreground">Horários do dia</p>
-        <div className="grid grid-cols-2 gap-1 max-h-64 overflow-y-auto">
+      <PopoverContent className="w-64 p-2" align="start">
+        <div className="flex gap-1 mb-2">
+          <Input aria-label="Digitar horário" placeholder="HH:MM" inputMode="numeric" className="h-8" value={typed}
+            onChange={e => setTyped(maskTime(e.target.value))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addTyped(); } }} />
+          <Button type="button" size="sm" className="h-8" onClick={addTyped}>Adicionar</Button>
+        </div>
+        {sorted.length > 0 && (
+          <div className="flex flex-wrap gap-1 mb-2">
+            {sorted.map(t => (
+              <span key={t} className="inline-flex items-center gap-1 rounded bg-primary/10 px-2 py-0.5 text-xs font-medium">
+                {t}<button type="button" aria-label={`Remover ${t}`} onClick={() => toggle(t)}><X className="h-3 w-3" /></button>
+              </span>
+            ))}
+          </div>
+        )}
+        <p className="mb-1 text-xs text-muted-foreground">Horários prontos</p>
+        <div className="grid grid-cols-3 gap-1 max-h-56 overflow-y-auto">
           {options.map(t => (
-            <label key={t} className="flex items-center gap-2 rounded px-1 py-1 text-sm hover:bg-muted cursor-pointer">
-              <Checkbox checked={value.includes(t)} onCheckedChange={() => toggle(t)} /> {t}
-            </label>
+            <Button key={t} type="button" size="sm" variant={sorted.includes(t) ? 'default' : 'outline'} className="h-7 text-xs" onClick={() => toggle(t)}>{t}</Button>
           ))}
         </div>
       </PopoverContent>
     </Popover>
+  );
+}
+
+function ExtraStepper({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  return (
+    <div className="inline-flex items-center gap-1">
+      <Button type="button" variant="outline" size="icon" className="h-7 w-7" aria-label="Remover aula extra" disabled={value <= 0} onClick={() => onChange(value - 1)}><Minus className="h-3 w-3" /></Button>
+      <span className="w-6 text-center text-sm">{value}</span>
+      <Button type="button" variant="outline" size="icon" className="h-7 w-7" aria-label="Adicionar aula extra" onClick={() => onChange(value + 1)}><Plus className="h-3 w-3" /></Button>
+    </div>
   );
 }
 
@@ -66,7 +92,7 @@ export default function ElisaTrials() {
     queryFn: async () => {
       const { data, error } = await supabase.from('time_slots').select('id,day_of_week,start_time,end_time,max_students');
       if (error) throw error;
-      return sortTimes(Array.from(new Set(sortTimeSlots(data).map(s => s.start_time))));
+      return uniqueTimes([...sortTimeSlots(data).flatMap(s => [s.start_time, s.end_time]).filter(t => t <= '12:00' || data.some(x => x.start_time === t)), '12:00']);
     },
   });
   const { data: rows = [], isLoading } = useQuery({
@@ -79,10 +105,15 @@ export default function ElisaTrials() {
   });
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ['elisa_trial_schedule'] });
-  const errMsg = (e: any) => (e?.code === '23505' ? 'Já existe um registro com esses horários nesse dia e unidade.' : 'Não foi possível salvar.');
+  const errMsg = (e: any) => (e?.message === 'sunday' ? 'Não há aulas experimentais aos domingos.' : e?.message === 'empty' ? 'Informe ao menos um horário ou aula extra.' : e?.code === '23505' ? 'Já existe um registro com esses horários nesse dia e unidade.' : 'Não foi possível salvar.');
   const save = useMutation({
     mutationFn: async ({ id, values }: { id: string | null; values: Partial<Form> }) => {
-      const payload = { ...values, ...(values.times ? { times: sortTimes(values.times) } : {}), ...(values.observation !== undefined ? { observation: values.observation || null } : {}) };
+      if (values.lesson_date && weekdayIndex(values.lesson_date) === 6) throw new Error('sunday');
+      const current = id ? rows.find(r => r.id === id) : undefined;
+      const times = uniqueTimes(values.times ?? current?.times ?? []);
+      const extra = values.extra_lessons ?? current?.extra_lessons ?? 0;
+      if (lessonTotal(times, extra) < 1) throw new Error('empty');
+      const payload = { ...values, times, extra_lessons: extra, quantity: lessonTotal(times, extra), ...(values.observation !== undefined ? { observation: values.observation || null } : {}) };
       const q = id ? supabase.from('elisa_trial_schedule').update(payload).eq('id', id) : supabase.from('elisa_trial_schedule').insert({ ...(payload as Form), teacher_name: 'Elisa' });
       const { error } = await q;
       if (error) throw error;
@@ -98,21 +129,23 @@ export default function ElisaTrials() {
 
   const schoolName = (id: string) => schools.find(s => s.id === id)?.name ?? '—';
   const filtered = rows.filter(r => unitFilter === 'all' || r.school_id === unitFilter);
-  const byDay = useMemo(() => days.map(d => filtered.filter(r => r.lesson_date === d).sort((a, b) => (sortTimes(a.times)[0] ?? '').localeCompare(sortTimes(b.times)[0] ?? ''))), [filtered, days]);
-  const total = filtered.reduce((s, r) => s + r.quantity, 0);
-  const sumBy = (slug: string) => { const id = schools.find(s => s.slug === slug)?.id; return filtered.filter(r => r.school_id === id).reduce((s, r) => s + r.quantity, 0); };
+  const byDay = useMemo(() => days.slice(0, 6).map(d => filtered.filter(r => r.lesson_date === d).sort((a, b) => (sortTimes(a.times)[0] ?? '').localeCompare(sortTimes(b.times)[0] ?? ''))), [filtered, days]);
+  const total = filtered.reduce((s, r) => s + lessonTotal(r.times, r.extra_lessons), 0);
+  const sumBy = (slug: string) => { const id = schools.find(s => s.slug === slug)?.id; return filtered.filter(r => r.school_id === id).reduce((s, r) => s + lessonTotal(r.times, r.extra_lessons), 0); };
   const daysWith = new Set(filtered.map(r => r.lesson_date)).size;
   const isCurrentWeek = startYmd === toYmd(weekStart(new Date()));
 
   const openNew = (date?: string) => {
     setEditingId(null);
-    setForm({ times: [], quantity: 1, lesson_date: date ?? (isCurrentWeek ? toYmd(new Date()) : startYmd), school_id: unitFilter !== 'all' ? unitFilter : schools[0]?.id ?? '', observation: '' });
+    const today = toYmd(new Date());
+    setForm({ times: [], extra_lessons: 0, lesson_date: date ?? (isCurrentWeek && weekdayIndex(today) < 6 ? today : startYmd), school_id: unitFilter !== 'all' ? unitFilter : schools[0]?.id ?? '', observation: '' });
     setDialogOpen(true);
   };
-  const openEdit = (r: Row) => { setEditingId(r.id); setForm({ times: r.times, quantity: r.quantity, lesson_date: r.lesson_date, school_id: r.school_id, observation: r.observation ?? '' }); setDialogOpen(true); };
+  const openEdit = (r: Row) => { setEditingId(r.id); setForm({ times: r.times, extra_lessons: r.extra_lessons, lesson_date: r.lesson_date, school_id: r.school_id, observation: r.observation ?? '' }); setDialogOpen(true); };
   const submit = () => {
     if (!form) return;
-    if (!form.times.length) return toast.error('Selecione ao menos um horário.');
+    if (!uniqueTimes(form.times).length) return toast.error('Informe ao menos um horário.');
+    if (weekdayIndex(form.lesson_date) === 6) return toast.error('Não há aulas experimentais aos domingos.');
     if (!form.school_id) return toast.error('Selecione a unidade.');
     save.mutate({ id: editingId, values: form }, { onSuccess: () => { setDialogOpen(false); toast.success(editingId ? 'Registro atualizado.' : 'Cadastro realizado.'); } });
   };
@@ -166,7 +199,7 @@ export default function ElisaTrials() {
           <TableBody>
             {isLoading ? (
               <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Carregando...</TableCell></TableRow>
-            ) : days.map((d, i) => byDay[i].length === 0 ? (
+            ) : days.slice(0, 6).map((d, i) => byDay[i].length === 0 ? (
               <TableRow key={d} className="text-muted-foreground">
                 <TableCell>—</TableCell><TableCell>—</TableCell><TableCell>—</TableCell>
                 <TableCell><span className="font-medium">{WEEK_DAYS[i]}</span> <span className="text-xs">{toBr(d)}</span></TableCell>
@@ -178,15 +211,15 @@ export default function ElisaTrials() {
                 <TableCell className="font-medium">Elisa</TableCell>
                 <TableCell><TimesPicker compact value={r.times} options={timeOptions} onChange={v => v.length && save.mutate({ id: r.id, values: { times: v } })} /></TableCell>
                 <TableCell>
-                  <Select value={String(r.quantity)} onValueChange={v => save.mutate({ id: r.id, values: { quantity: Number(v) } })}>
-                    <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
-                    <SelectContent>{QUANTITIES.map(q => <SelectItem key={q} value={String(q)}>{qtyLabel(q)}</SelectItem>)}</SelectContent>
-                  </Select>
+                  <div className="flex items-center gap-2">
+                    <span className="text-base font-bold text-primary" title={`${uniqueTimes(r.times).length} por horário + ${r.extra_lessons} extra(s)`}>{lessonTotal(r.times, r.extra_lessons)}</span>
+                    <ExtraStepper value={r.extra_lessons} onChange={v => save.mutate({ id: r.id, values: { extra_lessons: v } })} />
+                  </div>
                 </TableCell>
                 <TableCell>
                   <Select value={String(weekdayIndex(r.lesson_date))} onValueChange={v => save.mutate({ id: r.id, values: { lesson_date: dateForWeekday(start, Number(v)) } })}>
                     <SelectTrigger className="h-8"><SelectValue>{WEEK_DAYS[i]} <span className="text-xs text-muted-foreground">{toBr(d).slice(0, 5)}</span></SelectValue></SelectTrigger>
-                    <SelectContent>{WEEK_DAYS.map((w, j) => <SelectItem key={w} value={String(j)}>{w} {toBr(days[j]).slice(0, 5)}</SelectItem>)}</SelectContent>
+                    <SelectContent>{CLASS_DAYS.map((w, j) => <SelectItem key={w} value={String(j)}>{w} {toBr(days[j]).slice(0, 5)}</SelectItem>)}</SelectContent>
                   </Select>
                 </TableCell>
                 <TableCell>
@@ -216,16 +249,18 @@ export default function ElisaTrials() {
             <div className="space-y-3">
               <div><Label>Professor</Label><Input value="Elisa" disabled /></div>
               <div><Label>Horários</Label><TimesPicker value={form.times} options={timeOptions} onChange={v => setForm({ ...form, times: v })} />
-                {form.times.length > 0 && <p className="mt-1 text-xs text-muted-foreground">{sortTimes(form.times).join(', ')}</p>}</div>
+                {form.times.length > 0 && <p className="mt-1 text-xs text-muted-foreground">{uniqueTimes(form.times).join(', ')}</p>}</div>
               <div><Label>Quantidade</Label>
-                <div className="flex flex-wrap gap-1 mt-1">{QUANTITIES.map(q => (
-                  <Button key={q} type="button" size="sm" variant={form.quantity === q ? 'default' : 'outline'} onClick={() => setForm({ ...form, quantity: q })}>{qtyLabel(q)}</Button>
-                ))}</div></div>
+                <div className="mt-1 flex flex-wrap items-center gap-3 text-sm">
+                  <span>Pelos horários: <b>{uniqueTimes(form.times).length}</b></span>
+                  <span className="inline-flex items-center gap-1">Extras: <ExtraStepper value={form.extra_lessons} onChange={v => setForm({ ...form, extra_lessons: v })} /></span>
+                  <span>Total: <b className="text-primary">{lessonTotal(form.times, form.extra_lessons)}</b></span>
+                </div></div>
               <div className="grid grid-cols-2 gap-2">
                 <div><Label>Dia da semana</Label>
                   <Select value={String(weekdayIndex(form.lesson_date))} onValueChange={v => setForm({ ...form, lesson_date: dateForWeekday(formWeek, Number(v)) })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{WEEK_DAYS.map((w, j) => <SelectItem key={w} value={String(j)}>{w}</SelectItem>)}</SelectContent>
+                    <SelectContent>{CLASS_DAYS.map((w, j) => <SelectItem key={w} value={String(j)}>{w}</SelectItem>)}</SelectContent>
                   </Select></div>
                 <div><Label htmlFor="elisa-date">Data</Label><Input id="elisa-date" type="date" value={form.lesson_date} onChange={e => e.target.value && setForm({ ...form, lesson_date: e.target.value })} /></div>
               </div>

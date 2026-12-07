@@ -50,6 +50,13 @@
       "when": 1796646819764,
       "tag": "0006_create_elisa_trial_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796647418799,
+      "tag": "0007_elisa_extra_lessons",
+      "breakpoints": true
     }
   ]
 }
