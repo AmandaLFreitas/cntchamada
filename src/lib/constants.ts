@@ -16,6 +16,8 @@ export const SATURDAY_SLOTS = [
   { start: '09:00', end: '10:00', label: '09:00 - 10:00' },
   { start: '10:00', end: '11:00', label: '10:00 - 11:00' },
   { start: '11:00', end: '12:00', label: '11:00 - 12:00' },
+  { start: '13:30', end: '14:30', label: '13:30 - 14:30' },
+  { start: '14:30', end: '15:30', label: '14:30 - 15:30' },
 ] as const;
 
 export const MAX_STUDENTS_PER_SLOT = 20;
